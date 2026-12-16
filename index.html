@@ -4,97 +4,51 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ระบบสร้างหนังสือขอเจรจาประนีประนอมและขอผ่อนชำระหนี้เงินต้น</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Sarabun & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
-
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    /* ตั้งค่าฟอนต์หลัก */
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: 'Inter', 'Sarabun', sans-serif;
+      font-family: 'Sarabun', sans-serif;
       background-color: #f1f5f9;
       color: #0f172a;
       margin: 0;
       padding: 0;
     }
 
-    /* สไตล์เฉพาะหน้ากระดาษเอกสาร A4 */
-    .a4-paper {
+    /* สไตล์กระดาษ A4 สำหรับหน้าจอ */
+    .a4-page {
       width: 210mm;
       min-height: 297mm;
       background: #ffffff;
-      box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.15);
-      padding: 16mm 20mm 14mm 20mm;
+      margin: 0 auto;
+      padding: 15mm 20mm;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
       position: relative;
       overflow: hidden;
-      font-family: 'Sarabun', sans-serif;
-      color: #1e293b;
-      line-height: 1.5;
       font-size: 14.5px;
-      box-sizing: border-box;
-      margin: 0 auto;
+      line-height: 1.55;
+      color: #000000;
     }
 
-    /* จัดการย่อหน้าหนังสือราชการ/สัญญา */
-    .doc-para {
-      text-align: justify;
-      text-indent: 12mm;
-      margin-bottom: 10px;
-    }
-
-    /* ปรับแต่งเส้นประสำหรับเติมคำ */
-    .dotted-fill {
-      display: inline-block;
-      border-bottom: 1px dotted #475569;
-      min-width: 110px;
-      padding: 0 6px;
-      text-align: center;
-      color: #0f172a;
-      font-weight: 500;
-    }
-    .dotted-fill-short {
-      display: inline-block;
-      border-bottom: 1px dotted #475569;
-      min-width: 28px;
-      padding: 0 4px;
-      text-align: center;
-    }
-
-    /* ตารางงวดชำระในเอกสาร */
-    .doc-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 10px 0 12px 0;
-      font-size: 13.5px;
-    }
-    .doc-table th,
-    .doc-table td {
-      border: 1px solid #cbd5e1;
-      padding: 5px 8px;
-    }
-    .doc-table th {
-      background-color: #f8fafc;
-      color: #0f172a;
-      font-weight: 700;
-      text-align: center;
-    }
-
-    /* เลเยอร์ลายน้ำ (Watermark Overlay) */
+    /* ลายน้ำ */
     .watermark-layer {
       position: absolute;
       inset: 0;
-      pointer-events: none;
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 20;
+      pointer-events: none;
+      z-index: 10;
       overflow: hidden;
     }
+
     .watermark-text {
-      font-family: 'Sarabun', sans-serif;
       font-weight: 700;
       white-space: nowrap;
       user-select: none;
@@ -102,829 +56,479 @@
       letter-spacing: 2px;
     }
 
-    /* ไฮไลต์เมื่อคลิกแก้ไขข้อความในหน้ากระดาษโดยตรง */
-    [contenteditable="true"]:hover {
-      background-color: rgba(59, 130, 246, 0.04);
-      border-radius: 4px;
-    }
-    [contenteditable="true"]:focus {
-      outline: 2px dashed #3b82f6;
-      outline-offset: 2px;
-      background-color: rgba(59, 130, 246, 0.03);
-      border-radius: 4px;
+    /* ย่อหน้าหนังสือราชการ/กฎหมาย */
+    .doc-indent {
+      text-indent: 2.2em;
+      text-align: justify;
+      margin-bottom: 8px;
     }
 
-    /* Responsive Preview Wrapper สำหรับมือถือและจอเล็ก */
-    .preview-scroll-container {
-      width: 100%;
-      overflow-x: auto;
-      padding: 16px;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
+    .installment-list {
+      margin: 6px 0 10px 2.2em;
+      padding: 0;
+      list-style: none;
     }
 
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #f1f5f9;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
+    .installment-list li {
+      margin-bottom: 3px;
     }
 
-    /* =========================================================
-       ตั้งค่าสำหรับการสั่งพิมพ์และบันทึกเป็นไฟล์ PDF (@media print)
-       ========================================================= */
+    /* ตั้งค่าการพิมพ์ให้พอดี 1 หน้า A4 เป๊ะ */
     @page {
       size: A4 portrait;
-      margin: 0;
+      margin: 12mm 16mm;
     }
+
     @media print {
-      html, body {
-        width: 210mm;
-        height: 297mm;
+      body {
+        background: #ffffff !important;
         margin: 0 !important;
         padding: 0 !important;
-        background: #ffffff !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
       }
 
-      /* ซ่อน UI ทั้งหมด ยกเว้นส่วนเอกสาร */
       .no-print {
         display: none !important;
       }
 
-      .main-layout {
-        display: block !important;
+      .preview-wrapper {
         padding: 0 !important;
         margin: 0 !important;
-      }
-
-      .preview-panel {
+        background: transparent !important;
         width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        background: transparent !important;
-        overflow: visible !important;
       }
 
-      .preview-scroll-container {
+      .a4-page {
+        width: 100% !important;
+        min-height: auto !important;
+        height: auto !important;
+        margin: 0 !important;
         padding: 0 !important;
-        margin: 0 !important;
-        overflow: visible !important;
-        display: block !important;
-      }
-
-      .a4-paper {
-        width: 210mm !important;
-        height: 297mm !important;
-        min-height: 297mm !important;
-        max-height: 297mm !important;
-        margin: 0 !important;
-        padding: 15mm 18mm 12mm 18mm !important;
         box-shadow: none !important;
-        border: none !important;
-        page-break-after: avoid !important;
-        break-after: avoid !important;
-        transform: none !important;
+        font-size: 13.8px !important;
+        line-height: 1.48 !important;
+        page-break-after: avoid;
+        break-after: avoid;
       }
 
-      [contenteditable="true"]:focus,
-      [contenteditable="true"]:hover {
-        outline: none !important;
-        background: transparent !important;
+      .doc-indent {
+        margin-bottom: 6px !important;
+      }
+
+      .installment-list {
+        margin: 4px 0 8px 2.2em !important;
+      }
+
+      .installment-list li {
+        margin-bottom: 2px !important;
+      }
+
+      .creditor-box {
+        margin-top: 10px !important;
+        padding: 10px 14px !important;
       }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- แถบเมนูด้านบน (Top Navigation Bar) -->
-  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-        </div>
+  <!-- แถบเครื่องมือด้านบน -->
+  <header class="no-print bg-slate-900 text-white px-4 py-3 shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-white">กม</div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">ระบบสร้างหนังสือเจรจาประนีประนอมหนี้</h1>
-          <p class="text-xs text-slate-500">ปรับแต่งข้อมูล • เพิ่มลายน้ำ • ส่งออกไฟล์ PDF (A4) • พร้อมขึ้น GitHub Pages</p>
+          <h1 class="text-sm sm:text-base font-bold leading-tight">ระบบสร้างหนังสือขอเจรจาประนีประนอมหนี้</h1>
+          <p class="text-xs text-slate-400">รูปแบบหนังสือทางกฎหมาย (1 หน้า A4 พอดี) พร้อมระบบลายน้ำ</p>
         </div>
       </div>
 
-      <!-- ปุ่มดำเนินการหลัก -->
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="downloadGitHubHTML()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer" title="ดาวน์โหลดโค้ดทั้งหมดเป็นไฟล์ index.html เพื่ออัปโหลดขึ้น GitHub">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          <span>โหลดไฟล์ index.html</span>
+      <div class="flex items-center gap-2">
+        <button onclick="downloadHTML()" class="px-3 py-1.5 text-xs sm:text-sm bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-medium transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          โหลดไฟล์ index.html
         </button>
-
-        <button onclick="exportToPDF()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition cursor-pointer">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-          </svg>
-          <span>บันทึก / พิมพ์เป็น PDF</span>
+        <button onclick="window.print()" class="px-3.5 py-1.5 text-xs sm:text-sm bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-semibold shadow transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          บันทึก / พิมพ์เป็น PDF
         </button>
       </div>
     </div>
   </header>
 
-  <!-- พื้นที่ทำงานหลัก: ซ้าย (ฟอร์มควบคุม) + ขวา (ตัวอย่างกระดาษ A4) -->
-  <main class="main-layout flex-1 max-w-[1600px] w-full mx-auto flex flex-col lg:flex-row">
+  <!-- พื้นที่ทำงานหลัก -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    
+    <!-- คอลัมน์ซ้าย: ฟอร์มกรอกข้อมูล -->
+    <aside class="no-print lg:col-span-5 space-y-4">
+      
+      <!-- ข้อมูลทั่วไป -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <h2 class="text-sm font-bold text-slate-800 border-b pb-2 flex items-center justify-between">
+          <span>1. ข้อมูลคู่กรณีและวันที่</span>
+          <span class="text-xs font-normal text-blue-600">อัปเดตทันที</span>
+        </h2>
 
-    <!-- =========================================================
-         ฝั่งซ้าย: Control Panel / Form Sidebar
-         ========================================================= -->
-    <aside class="no-print w-full lg:w-[440px] xl:w-[470px] bg-white border-b lg:border-b-0 lg:border-r border-slate-200 p-4 sm:p-5 lg:h-[calc(100vh-65px)] lg:overflow-y-auto shrink-0 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่ทำหนังสือ</label>
+            <input type="text" id="inDate" value="16 ธันวาคม 2569" oninput="renderDoc()" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ยอดเงินต้นคงค้าง (บาท)</label>
+            <input type="number" id="inPrincipal" value="12000" oninput="renderDoc()" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+        </div>
 
-      <!-- คำแนะนำสั้นๆ -->
-      <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-blue-800 flex items-start gap-2.5">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <div>
-          <span class="font-semibold">วิธีใช้งาน:</span> กรอกข้อมูลด้านล่าง เอกสารฝั่งขวาจะอัปเดตทันที นอกจากนี้คุณยังสามารถ <strong>คลิกแก้ไขข้อความในกระดาษ A4 ได้โดยตรง</strong> ก่อนกดปุ่ม "บันทึก / พิมพ์เป็น PDF"
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ-นามสกุล เจ้าหนี้ (ผู้รับหนังสือ)</label>
+            <input type="text" id="inCreditor" placeholder="ระบุชื่อ-นามสกุล เจ้าหนี้" value="" oninput="renderDoc()" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ-นามสกุล ผู้กู้ (ผู้เสนอ)</label>
+            <input type="text" id="inDebtor" placeholder="ระบุชื่อ-นามสกุล ของคุณ" value="" oninput="renderDoc()" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
         </div>
       </div>
 
-      <!-- หมวดที่ 1: ข้อมูลคู่กรณีและวันที่ -->
-      <section class="space-y-3">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
-          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-            <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-bold">1</span>
-            ข้อมูลเอกสารและคู่กรณี
-          </h2>
-          <button type="button" onclick="resetAllData()" class="text-xs text-slate-400 hover:text-red-500 transition cursor-pointer">รีเซ็ตค่าเริ่มต้น</button>
+      <!-- กำหนดการผ่อนชำระ -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center justify-between border-b pb-2">
+          <h2 class="text-sm font-bold text-slate-800">2. กำหนดการผ่อนชำระ (เรียงข้อ)</h2>
+          <button onclick="addInstallment()" class="text-xs px-2.5 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-md font-semibold cursor-pointer">+ เพิ่มงวด</button>
+        </div>
+
+        <div id="installmentInputs" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- บัญชีรับโอน (ส่วนเจ้าหนี้) -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <h2 class="text-sm font-bold text-slate-800 border-b pb-2">3. ข้อมูลบัญชีรับโอนของเจ้าหนี้ (เว้นว่างให้กรอกได้)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ธนาคาร</label>
+            <input type="text" id="inBank" placeholder="เช่น กสิกรไทย" value="" oninput="renderDoc()" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">เลขที่บัญชี</label>
+            <input type="text" id="inAccNo" placeholder="xxx-x-xxxxx-x" value="" oninput="renderDoc()" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อบัญชี</label>
+            <input type="text" id="inAccName" placeholder="ชื่อเจ้าของบัญชี" value="" oninput="renderDoc()" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <!-- ตั้งค่าลายน้ำ -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center justify-between border-b pb-2">
+          <h2 class="text-sm font-bold text-slate-800">4. ตั้งค่าลายน้ำ (Watermark)</h2>
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input type="checkbox" id="wmEnable" checked onchange="renderWatermark()" class="rounded text-blue-600 focus:ring-blue-500" />
+            เปิดใช้งานลายน้ำ
+          </label>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="sm:col-span-2">
-            <label class="block text-xs font-medium text-slate-600 mb-1">วันที่ทำเอกสาร (เช่น 16 ธันวาคม 2569 หรือเว้นว่าง)</label>
-            <input type="text" id="inputDocDate" placeholder="เว้นว่างไว้เพื่อเขียนด้วยลายมือ" oninput="updateDocument()"
-              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ข้อความลายน้ำ</label>
+            <input type="text" id="wmText" value="เอกสารเจรจาประนีประนอมข้อพิพาท" oninput="renderWatermark()" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" />
           </div>
+
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อ-นามสกุล เจ้าหนี้ (ผู้รับหนังสือ)</label>
-            <input type="text" id="inputCreditorName" placeholder="เช่น นายสมชาย ใจดี" oninput="updateDocument()"
-              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ความโปร่งใส (<span id="wmOpacityVal">10</span>%)</label>
+            <input type="range" id="wmOpacity" min="3" max="35" value="10" oninput="renderWatermark()" class="w-full accent-blue-600" />
           </div>
+
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อ-นามสกุล ผู้กู้ (ผู้เสนอขอผ่อน)</label>
-            <input type="text" id="inputDebtorName" placeholder="เช่น นางสาวสมหญิง รักเรียน" oninput="updateDocument()"
-              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-          </div>
-        </div>
-      </section>
-
-      <!-- หมวดที่ 2: ยอดเงินต้นและตารางงวดผ่อนชำระ -->
-      <section class="space-y-3">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
-          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-            <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-bold">2</span>
-            ยอดหนี้เงินต้นและงวดผ่อนชำระ
-          </h2>
-          <button type="button" onclick="autoDistributeInstallments()" class="text-xs text-blue-600 hover:text-blue-700 font-medium cursor-pointer">
-            คำนวณเฉลี่ยเท่ากัน
-          </button>
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">ยอดเงินต้นรวมที่ขอชำระ (บาท)</label>
-          <div class="relative">
-            <input type="number" id="inputPrincipal" value="12000" min="0" step="100" oninput="onPrincipalChange()"
-              class="w-full px-3 py-2 text-sm font-semibold text-slate-800 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <span id="thaiBahtPreview" class="block text-[11px] text-blue-600 mt-1 font-medium">(หนึ่งหมื่นสองพันบาทถ้วน)</span>
-          </div>
-        </div>
-
-        <!-- รายการงวดผ่อนชำระ -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-600">กำหนดการผ่อนชำระ (<span id="installmentCountLabel">4</span> งวด)</span>
-            <button type="button" onclick="addInstallment()" class="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-800 bg-blue-50 px-2.5 py-1 rounded-lg cursor-pointer">
-              + เพิ่มงวด
-            </button>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ขนาดตัวอักษร (<span id="wmSizeVal">42</span>px)</label>
+            <input type="range" id="wmSize" min="20" max="72" value="42" oninput="renderWatermark()" class="w-full accent-blue-600" />
           </div>
 
-          <div id="installmentsFormList" class="space-y-2 max-h-[240px] overflow-y-auto pr-1">
-            <!-- สร้างรายการงวดด้วย JavaScript -->
-          </div>
-        </div>
-      </section>
-
-      <!-- หมวดที่ 3: ข้อมูลบัญชีรับโอนของเจ้าหนี้ -->
-      <section class="space-y-3">
-        <div class="border-b border-slate-100 pb-1.5">
-          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-            <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 text-xs flex items-center justify-center font-bold">3</span>
-            ข้อมูลบัญชีธนาคารรับโอน <span class="text-xs font-normal text-slate-400">(เว้นว่างได้)</span>
-          </h2>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">ธนาคาร</label>
-            <input type="text" id="inputBankName" placeholder="เช่น กสิกรไทย / ไทยพาณิชย์" oninput="updateDocument()"
-              class="w-full px-3 py-1.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">มุมเอียง (<span id="wmRotateVal">-32</span>°)</label>
+            <input type="range" id="wmRotate" min="-60" max="60" value="-32" oninput="renderWatermark()" class="w-full accent-blue-600" />
           </div>
+
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">เลขที่บัญชี</label>
-            <input type="text" id="inputBankAccount" placeholder="เช่น xxx-x-xxxxx-x" oninput="updateDocument()"
-              class="w-full px-3 py-1.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อบัญชีรับโอน</label>
-            <input type="text" id="inputAccountHolder" placeholder="ระบุชื่อบัญชีเจ้าหนี้ หรือเว้นว่างให้เจ้าหนี้กรอก" oninput="updateDocument()"
-              class="w-full px-3 py-1.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-        </div>
-      </section>
-
-      <!-- หมวดที่ 4: ตั้งค่าลายน้ำ (Watermark Controls) -->
-      <section class="space-y-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-            <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center font-bold">4</span>
-            ตั้งค่าลายน้ำ (Watermark)
-          </h2>
-          <label class="inline-flex items-center cursor-pointer">
-            <input type="checkbox" id="toggleWatermark" checked onchange="updateWatermark()" class="sr-only peer" />
-            <div class="relative w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
-            <span class="ms-2 text-xs font-medium text-slate-700">เปิดใช้งาน</span>
-          </label>
-        </div>
-
-        <div id="watermarkSettingsGroup" class="space-y-3 pt-1">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">ข้อความลายน้ำ</label>
-            <input type="text" id="inputWatermarkText" value="เอกสารเพื่อการเจรจาประนีประนอมเท่านั้น" oninput="updateWatermark()"
-              class="w-full px-3 py-1.5 text-sm bg-white rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <!-- ปุ่มเลือกข้อความลายน้ำสำเร็จรูป -->
-            <div class="flex flex-wrap gap-1.5 mt-1.5">
-              <button type="button" onclick="setWatermarkPreset('เอกสารเพื่อการเจรจาประนีประนอมเท่านั้น')" class="text-[11px] px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 hover:border-blue-400 hover:text-blue-600 cursor-pointer">เพื่อการเจรจาเท่านั้น</button>
-              <button type="button" onclick="setWatermarkPreset('สำเนา / CONFIDENTIAL')" class="text-[11px] px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 hover:border-blue-400 hover:text-blue-600 cursor-pointer">สำเนา / CONFIDENTIAL</button>
-              <button type="button" onclick="setWatermarkPreset('ห้ามนำไปใช้เพื่อการอื่น')" class="text-[11px] px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 hover:border-blue-400 hover:text-blue-600 cursor-pointer">ห้ามนำไปใช้เพื่อการอื่น</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <div class="flex justify-between text-xs text-slate-600 mb-1">
-                <span>ความโปร่งใส</span>
-                <span id="opacityValLabel" class="font-semibold text-blue-600">12%</span>
-              </div>
-              <input type="range" id="inputWatermarkOpacity" min="4" max="45" value="12" oninput="updateWatermark()" class="w-full accent-blue-600 cursor-pointer" />
-            </div>
-
-            <div>
-              <div class="flex justify-between text-xs text-slate-600 mb-1">
-                <span>ขนาดตัวอักษร</span>
-                <span id="sizeValLabel" class="font-semibold text-blue-600">34px</span>
-              </div>
-              <input type="range" id="inputWatermarkSize" min="18" max="64" value="34" oninput="updateWatermark()" class="w-full accent-blue-600 cursor-pointer" />
-            </div>
-
-            <div>
-              <div class="flex justify-between text-xs text-slate-600 mb-1">
-                <span>มุมเอียง</span>
-                <span id="angleValLabel" class="font-semibold text-blue-600">-32°</span>
-              </div>
-              <input type="range" id="inputWatermarkAngle" min="-60" max="60" value="-32" oninput="updateWatermark()" class="w-full accent-blue-600 cursor-pointer" />
-            </div>
-
-            <div>
-              <label class="block text-xs text-slate-600 mb-1">สีลายน้ำ</label>
-              <div class="flex items-center gap-2">
-                <input type="color" id="inputWatermarkColor" value="#1e3a8a" oninput="updateWatermark()" class="w-8 h-7 rounded cursor-pointer border border-slate-200 bg-white p-0.5" />
-                <button type="button" onclick="setWatermarkColor('#1e3a8a')" class="w-5 h-5 rounded-full bg-blue-900 border border-slate-300 cursor-pointer" title="น้ำเงินเข้ม"></button>
-                <button type="button" onclick="setWatermarkColor('#dc2626')" class="w-5 h-5 rounded-full bg-red-600 border border-slate-300 cursor-pointer" title="แดง"></button>
-                <button type="button" onclick="setWatermarkColor('#475569')" class="w-5 h-5 rounded-full bg-slate-600 border border-slate-300 cursor-pointer" title="เทาเข้ม"></button>
-              </div>
-            </div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">สีลายน้ำ</label>
+            <select id="wmColor" onchange="renderWatermark()" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              <option value="#64748b">สีเทามาตรฐาน</option>
+              <option value="#dc2626">สีแดง (เอกสารสำคัญ)</option>
+              <option value="#1d4ed8">สีน้ำเงินราชการ</option>
+              <option value="#000000">สีดำ</option>
+            </select>
           </div>
         </div>
-      </section>
-
-    </aside>
-
-    <!-- =========================================================
-         ฝั่งขวา: Live A4 Document Preview
-         ========================================================= -->
-    <section class="preview-panel flex-1 bg-slate-200/70 lg:h-[calc(100vh-65px)] lg:overflow-y-auto flex flex-col items-center">
-      <!-- แถบสถานะด้านบนกระดาษ -->
-      <div class="no-print w-full max-w-[210mm] px-4 pt-4 pb-1 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-        <span class="flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          ตัวอย่างเอกสารขนาดมาตรฐาน A4 (210 × 297 มม.)
-        </span>
-        <span>คลิกที่ข้อความในกระดาษเพื่อพิมพ์แก้ไขได้ทันที</span>
       </div>
 
-      <!-- พื้นที่เลื่อนดูหน้ากระดาษ -->
-      <div class="preview-scroll-container">
-        <div id="a4Document" class="a4-paper" contenteditable="true" spellcheck="false">
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 leading-relaxed">
+        <strong>คำแนะนำก่อนกดบันทึก PDF:</strong> ในหน้าต่างพิมพ์ของเบราว์เซอร์ แนะนำให้นำเครื่องหมายถูกหน้า <em>"Headers and footers" (หัวกระดาษและท้ายกระดาษ)</em> ออก เพื่อให้เอกสารดูสะอาดเป็นทางการและจบใน 1 หน้า A4 พอดีครับ
+      </div>
+    </aside>
 
-          <!-- เลเยอร์ลายน้ำ (ไม่สามารถแก้ไขข้อความทับเลเยอร์นี้ได้) -->
-          <div id="watermarkLayer" class="watermark-layer" contenteditable="false">
-            <div id="watermarkDisplay" class="watermark-text" style="font-size: 34px; color: #1e3a8a; opacity: 0.12; transform: rotate(-32deg);">
-              เอกสารเพื่อการเจรจาประนีประนอมเท่านั้น
+    <!-- คอลัมน์ขวา: พรีวิวเอกสาร A4 -->
+    <section class="preview-wrapper lg:col-span-7 overflow-x-auto pb-8">
+      <div class="a4-page" id="a4Document">
+        
+        <!-- ชั้นลายน้ำ -->
+        <div class="watermark-layer" id="watermarkLayer">
+          <div class="watermark-text" id="watermarkText">เอกสารเจรจาประนีประนอมข้อพิพาท</div>
+        </div>
+
+        <!-- เนื้อหาหนังสือทางกฎหมาย -->
+        <div class="relative z-20">
+          
+          <!-- หัวหนังสือ -->
+          <div class="text-center font-bold text-base mb-3 tracking-wide">
+            หนังสือขอเจรจาประนีประนอมและขอผ่อนชำระหนี้เงินต้น
+          </div>
+
+          <!-- วันที่ -->
+          <div class="flex justify-end mb-2">
+            <div>วันที่ <span id="outDate">16 ธันวาคม 2569</span></div>
+          </div>
+
+          <!-- เรื่อง / เรียน -->
+          <div class="mb-3 space-y-0.5">
+            <div class="flex">
+              <span class="font-bold w-14 shrink-0">เรื่อง</span>
+              <span>ข้อเสนอการเจรจาประนีประนอมและขอผ่อนชำระหนี้เงินต้น</span>
+            </div>
+            <div class="flex">
+              <span class="font-bold w-14 shrink-0">เรียน</span>
+              <span id="outCreditor">........................................................................</span>
             </div>
           </div>
 
-          <!-- ส่วนหัวหนังสือ -->
-          <div style="border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 12px;">
-            <h1 style="font-size: 18px; font-weight: 700; color: #0f172a; text-align: center; margin: 0 0 6px 0;">
-              หนังสือขอเจรจาประนีประนอมและขอผ่อนชำระหนี้เงินต้น
-            </h1>
-            <table style="width: 100%; border-collapse: collapse; font-size: 14.5px;">
-              <tr>
-                <td style="width: 48px; font-weight: 700; color: #0f172a; vertical-align: top;">เรื่อง</td>
-                <td style="vertical-align: top;">ข้อเสนอการเจรจาประนีประนอมและขอผ่อนชำระหนี้เงินต้น</td>
-                <td style="width: 210px; text-align: right; vertical-align: top;" id="docDateDisplay">
-                  วันที่ <span class="dotted-fill-short"></span> / <span class="dotted-fill-short"></span> / <span class="dotted-fill-short"></span>
-                </td>
-              </tr>
-              <tr>
-                <td style="font-weight: 700; color: #0f172a; padding-top: 2px;">เรียน</td>
-                <td colspan="2" style="padding-top: 2px;" id="docCreditorDisplay">[ชื่อ-นามสกุล เจ้าหนี้]</td>
-              </tr>
-            </table>
-          </div>
-
-          <!-- เนื้อความย่อหน้าที่ 1 -->
-          <p class="doc-para">
-            ตามที่ข้าพเจ้าได้กู้ยืมเงินจากท่าน และปรากฏยอดเงินต้นคงค้างตามที่มีการแจ้งจำนวน
-            <strong id="docPrincipalDisplay">12,000 บาท (หนึ่งหมื่นสองพันบาทถ้วน)</strong> นั้น
+          <!-- ย่อหน้า 1 -->
+          <p class="doc-indent">
+            ตามที่ข้าพเจ้าได้กู้ยืมเงินจากท่าน และปรากฏยอดเงินต้นคงค้างตามที่มีการแจ้งจำนวน <strong id="outPrincipal1">12,000</strong> บาท (<strong id="outPrincipalText1">หนึ่งหมื่นสองพันบาทถ้วน</strong>) นั้น
           </p>
 
-          <!-- เนื้อความย่อหน้าที่ 2 -->
-          <p class="doc-para">
-            เนื่องจากที่ผ่านมา ข้าพเจ้าได้ชำระเงินในส่วนของดอกเบี้ยไปแล้วเป็นจำนวนมาก โดยอัตราดอกเบี้ยที่มีการเรียกเก็บอาจเข้าข่ายเกินกว่าอัตราที่กฎหมายกำหนด ตามประมวลกฎหมายแพ่งและพาณิชย์ มาตรา 654 ประกอบพระราชบัญญัติห้ามเรียกดอกเบี้ยเกินอัตรา พ.ศ. 2560 มาตรา 4 (1) ซึ่งข้อตกลงเกี่ยวกับดอกเบี้ยที่ฝ่าฝืนกฎหมายดังกล่าวย่อมตกเป็นโมฆะ ทั้งนี้ ข้าพเจ้าขอสงวนสิทธิในการตรวจสอบยอดเงินที่ได้ชำระไปแล้ว และการนำเงินดังกล่าวมาหักชำระเงินต้นตามหลักกฎหมายและแนวคำพิพากษาศาลฎีกาที่เกี่ยวข้อง
+          <!-- ย่อหน้า 2 -->
+          <p class="doc-indent">
+            เนื่องจากที่ผ่านมา ข้าพเจ้าได้ชำระเงินในส่วนของดอกเบี้ยไปแล้วเป็นจำนวนมาก โดยอัตราดอกเบี้ยที่มีการเรียกเก็บเกินกว่าอัตราที่กฎหมายกำหนด ตามประมวลกฎหมายแพ่งและพาณิชย์ มาตรา 654 ประกอบพระราชบัญญัติห้ามเรียกดอกเบี้ยเกินอัตรา พ.ศ. 2560 มาตรา 4 (1) ซึ่งข้อตกลงเกี่ยวกับดอกเบี้ยที่ฝ่าฝืนกฎหมายดังกล่าวย่อมตกเป็นโมฆะ ทั้งนี้ ข้าพเจ้าขอสงวนสิทธิในการตรวจสอบยอดเงินที่ได้ชำระไปแล้ว และการนำเงินดังกล่าวมาหักชำระเงินต้นตามหลักกฎหมายและแนวคำพิพากษาศาลฎีกาที่เกี่ยวข้อง
           </p>
 
-          <!-- เนื้อความย่อหน้าที่ 3 -->
-          <p class="doc-para">
-            อย่างไรก็ตาม เพื่อแสดงเจตนาสุจริตในการเจรจาระงับข้อพิพาทและชำระหนี้ ข้าพเจ้าจึงขอเสนอให้คู่กรณีตกลงยุติยอดหนี้รายการนี้ด้วยการผ่อนชำระเป็นจำนวนรวม
-            <strong id="docPrincipalShortDisplay">12,000 บาท</strong>
-            โดยไม่มีการเรียกเก็บดอกเบี้ยหรือค่าใช้จ่ายเพิ่มเติม ภายใต้เงื่อนไขที่ทั้งสองฝ่ายตกลงร่วมกัน ตามกำหนดการผ่อนชำระจำนวน
-            <span id="docInstallmentCountDisplay">4</span> งวด ดังนี้
+          <!-- ย่อหน้า 3 -->
+          <p class="doc-indent">
+            อย่างไรก็ตาม เพื่อแสดงเจตนาสุจริตในการเจรจาระงับข้อพิพาทและชำระหนี้ ข้าพเจ้าจึงขอเสนอให้คู่กรณีตกลงยุติยอดหนี้รายการนี้ด้วยการผ่อนชำระเป็นจำนวนรวม <strong id="outPrincipal2">12,000</strong> บาท (<strong id="outPrincipalText2">หนึ่งหมื่นสองพันบาทถ้วน</strong>) โดยไม่มีการเรียกเก็บดอกเบี้ยหรือค่าใช้จ่ายอื่นใดเพิ่มเติม ภายใต้เงื่อนไขกำหนดการผ่อนชำระจำนวน <span id="outTotalCount">4</span> งวด ดังต่อไปนี้
           </p>
 
-          <!-- ตารางกำหนดการผ่อนชำระ -->
-          <table class="doc-table">
-            <thead>
-              <tr>
-                <th style="width: 16%;">งวดที่</th>
-                <th style="width: 36%;">กำหนดวันชำระ</th>
-                <th style="width: 24%;">จำนวนเงิน (บาท)</th>
-                <th style="width: 24%;">หมายเหตุ</th>
-              </tr>
-            </thead>
-            <tbody id="docInstallmentsTableBody">
-              <!-- เติมข้อมูลด้วย JavaScript -->
-            </tbody>
-            <tfoot>
-              <tr style="background-color: #f8fafc; font-weight: 700; color: #0f172a;">
-                <td colspan="2" style="text-align: center;">
-                  รวมยอดชำระทั้งสิ้น <span id="docTotalThaiTextDisplay">(หนึ่งหมื่นสองพันบาทถ้วน)</span>
-                </td>
-                <td style="text-align: right;" id="docTotalAmountDisplay">12,000.00</td>
-                <td style="text-align: center;">—</td>
-              </tr>
-            </tfoot>
-          </table>
+          <!-- รายการงวดแบบหนังสือทางกฎหมาย (ไม่มีตาราง) -->
+          <ul class="installment-list" id="outInstallmentList"></ul>
 
-          <!-- เนื้อความย่อหน้าที่ 4 -->
-          <p class="doc-para">
+          <!-- ย่อหน้า 4 -->
+          <p class="doc-indent">
             โดยข้าพเจ้าจะดำเนินการโอนเงินเข้าบัญชีธนาคารที่เจ้าหนี้แจ้งยืนยันเป็นลายลักษณ์อักษร และจัดเก็บหลักฐานการชำระเงินทุกงวดไว้เป็นสำคัญ ข้าพเจ้าขอให้ท่านพิจารณายอมรับข้อเสนอการผ่อนชำระดังกล่าว และขอให้มีการยืนยันข้อตกลงเป็นลายลักษณ์อักษรว่า เมื่อข้าพเจ้าชำระเงินครบถ้วนตามจำนวนและกำหนดเวลาที่ตกลงกันแล้ว ให้ถือว่าหนี้เงินกู้รายการดังกล่าวเป็นอันระงับสิ้นไป โดยไม่มีการเรียกร้องเงินต้น ดอกเบี้ย หรือค่าใช้จ่ายอื่นใดเพิ่มเติมจากหนี้รายการนี้อีก
           </p>
 
-          <!-- เนื้อความย่อหน้าที่ 5 -->
-          <p class="doc-para">
+          <!-- ย่อหน้า 5 -->
+          <p class="doc-indent">
             ทั้งนี้ ข้อเสนอดังกล่าวเป็นการเสนอเจรจาประนีประนอมข้อพิพาท มิใช่การยอมรับยอดหนี้คงค้างตามกฎหมายโดยปราศจากเงื่อนไข และไม่ถือเป็นการสละสิทธิของข้าพเจ้าตามกฎหมาย เว้นแต่จะมีข้อตกลงเป็นลายลักษณ์อักษรที่ทั้งสองฝ่ายยอมรับร่วมกัน จึงเรียนมาเพื่อโปรดพิจารณา และหวังเป็นอย่างยิ่งว่าจะได้รับความร่วมมือในการเจรจาหาข้อยุติด้วยความเป็นธรรมแก่ทั้งสองฝ่าย
           </p>
 
-          <!-- ส่วนลงนามผู้เสนอขอผ่อนชำระหนี้ -->
-          <table style="width: 100%; border-collapse: collapse; margin-top: 8px; margin-bottom: 12px; font-size: 14px;">
-            <tr>
-              <td style="width: 48%;"></td>
-              <td style="width: 52%; text-align: center;">
-                <div>ขอแสดงความนับถือ</div>
-                <div style="margin-top: 22px;">ลงชื่อ <span class="dotted-fill" style="min-width: 160px;"></span></div>
-                <div style="margin-top: 2px;">(<span id="docDebtorSignDisplay" class="dotted-fill" style="min-width: 175px;"></span>)</div>
-                <div style="margin-top: 2px;">ผู้เสนอขอผ่อนชำระหนี้</div>
-              </td>
-            </tr>
-          </table>
-
-          <!-- กล่องส่วนยืนยันการตอบรับข้อตกลง (สำหรับเจ้าหนี้) -->
-          <div style="border: 1px solid #94a3b8; border-left: 4px solid #0f172a; background-color: #f8fafc; padding: 10px 14px; font-size: 13.5px; line-height: 1.48;">
-            <div style="font-weight: 700; color: #0f172a; margin-bottom: 4px; font-size: 14px;">
-              ส่วนยืนยันการตอบรับข้อตกลง (สำหรับเจ้าหนี้)
+          <!-- ลงนามผู้กู้ -->
+          <div class="mt-4 flex justify-end">
+            <div class="w-72 text-center space-y-1">
+              <div class="mb-4">ขอแสดงความนับถือ</div>
+              <div>ลงชื่อ ..........................................................</div>
+              <div>( <span id="outDebtorSign">....................................................</span> )</div>
+              <div>ผู้เสนอขอผ่อนชำระหนี้</div>
+              <div>วันที่ ......... / .................. / .............</div>
             </div>
-            <p style="margin: 0; text-align: justify;">
-              ข้าพเจ้า <span id="docCreditorAckNameDisplay" class="dotted-fill" style="min-width: 170px;"></span>
-              ตกลงยอมรับเงื่อนไขการผ่อนชำระหนี้เงินต้นจำนวน <strong id="docAckPrincipalDisplay">12,000 บาท</strong> ตามกำหนดการข้างต้น
-              โดยให้โอนชำระเข้าบัญชีธนาคาร <span id="docBankNameDisplay" class="dotted-fill" style="min-width: 130px;"></span>
-              เลขที่บัญชี <span id="docBankAccountDisplay" class="dotted-fill" style="min-width: 130px;"></span>
-              ชื่อบัญชี <span id="docAccountHolderDisplay" class="dotted-fill" style="min-width: 160px;"></span>
-              และตกลงให้หนี้รายการนี้ระงับสิ้นไปเมื่อได้รับชำระครบถ้วนตามกำหนด
+          </div>
+
+          <!-- ส่วนยืนยันการตอบรับข้อตกลงของเจ้าหนี้ -->
+          <div class="creditor-box mt-4 border border-black p-3.5">
+            <div class="font-bold underline mb-1.5">ส่วนยืนยันการตอบรับข้อตกลง (สำหรับเจ้าหนี้)</div>
+            <p class="doc-indent !mb-2">
+              ข้าพเจ้า <span id="outCreditorAccept">............................................................</span> ตกลงยอมรับเงื่อนไขการผ่อนชำระหนี้เงินต้นจำนวน <strong id="outPrincipal3">12,000</strong> บาท (<strong id="outPrincipalText3">หนึ่งหมื่นสองพันบาทถ้วน</strong>) ตามกำหนดการข้างต้น โดยให้โอนชำระเข้าบัญชีธนาคาร <span id="outBank">....................................</span> เลขที่บัญชี <span id="outAccNo">........................................</span> ชื่อบัญชี <span id="outAccName">....................................................</span> และตกลงให้หนี้เงินกู้รายการนี้เป็นอันระงับสิ้นไปเมื่อได้รับชำระครบถ้วนตามกำหนด
             </p>
-            <table style="width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13.5px;">
-              <tr>
-                <td style="width: 45%; vertical-align: bottom; padding-bottom: 4px;">
-                  วันที่ <span class="dotted-fill-short"></span> / <span class="dotted-fill-short"></span> / <span class="dotted-fill-short"></span>
-                </td>
-                <td style="width: 55%; text-align: center;">
-                  <div style="margin-top: 14px;">ลงชื่อ <span class="dotted-fill" style="min-width: 155px;"></span></div>
-                  <div style="margin-top: 2px;">(<span id="docCreditorAckSignDisplay" class="dotted-fill" style="min-width: 170px;"></span>)</div>
-                  <div style="margin-top: 2px;">เจ้าหนี้ / ผู้รับชำระหนี้</div>
-                </td>
-              </tr>
-            </table>
+            <div class="mt-3 flex justify-end">
+              <div class="w-72 text-center space-y-1">
+                <div>ลงชื่อ ..........................................................</div>
+                <div>( <span id="outCreditorSign">....................................................</span> )</div>
+                <div>เจ้าหนี้ / ผู้รับชำระหนี้</div>
+                <div>วันที่ ......... / .................. / .............</div>
+              </div>
+            </div>
           </div>
 
         </div>
       </div>
     </section>
+
   </main>
 
-  <!-- Toast แจ้งเตือน -->
-  <div id="toastNotification" class="no-print fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-    ข้อความแจ้งเตือน
-  </div>
-
   <script>
-    // ข้อมูลเริ่มต้นของงวดผ่อนชำระ
-    const defaultInstallments = [
-      { date: '31 ธันวาคม 2569', amount: 3000, note: 'ชำระเงินต้น' },
-      { date: '31 มกราคม 2570', amount: 3000, note: 'ชำระเงินต้น' },
-      { date: '28 กุมภาพันธ์ 2570', amount: 3000, note: 'ชำระเงินต้น' },
-      { date: '31 มีนาคม 2570', amount: 3000, note: 'ชำระครบถ้วน' }
+    // ข้อมูลตั้งต้นงวดผ่อนชำระ
+    let installments = [
+      { date: '31 ธันวาคม 2569', amount: 3000 },
+      { date: '31 มกราคม 2570', amount: 3000 },
+      { date: '28 กุมภาพันธ์ 2570', amount: 3000 },
+      { date: '31 มีนาคม 2570', amount: 3000 }
     ];
 
-    let installments = JSON.parse(JSON.stringify(defaultInstallments));
+    // ฟังก์ชันแปลงตัวเลขเป็นคำอ่านเงินบาทไทย
+    function thaiBahtText(num) {
+      num = parseFloat(num);
+      if (isNaN(num) || num <= 0) return 'ศูนย์บาทถ้วน';
+      const txtNum = ['ศูนย์', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
+      const txtDigit = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน', 'ล้าน'];
+      let intPart = Math.floor(num).toString();
+      let result = '';
+      let len = intPart.length;
 
-    // แปลงตัวเลขเป็นคำอ่านภาษาไทย (บาทถ้วน)
-    function numberToThaiText(number) {
-      const num = parseFloat(number);
-      if (isNaN(num) || num === 0) return 'ศูนย์บาทถ้วน';
-      if (num < 0) return 'ลบ' + numberToThaiText(Math.abs(num));
-
-      const txtNumArr = ['ศูนย์', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
-      const txtDigitArr = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน', 'ล้าน'];
-
-      const parts = num.toFixed(2).split('.');
-      let integerPart = parts[0];
-      let decimalPart = parts[1];
-
-      function convertGroup(numStr) {
-        let res = '';
-        const len = numStr.length;
-        for (let i = 0; i < len; i++) {
-          const digit = parseInt(numStr.charAt(i), 10);
-          const pos = len - i - 1;
-          if (digit !== 0) {
-            if (pos === 1 && digit === 1) {
-              res += 'สิบ';
-            } else if (pos === 1 && digit === 2) {
-              res += 'ยี่สิบ';
-            } else if (pos === 0 && digit === 1 && len > 1) {
-              res += 'เอ็ด';
-            } else {
-              res += txtNumArr[digit] + txtDigitArr[pos];
-            }
+      for (let i = 0; i < len; i++) {
+        let n = parseInt(intPart[i]);
+        let pos = (len - i - 1) % 6;
+        if (n !== 0) {
+          if (pos === 1 && n === 1) {
+            result += 'สิบ';
+          } else if (pos === 1 && n === 2) {
+            result += 'ยี่สิบ';
+          } else if (pos === 0 && n === 1 && i > 0 && len > 1) {
+            result += 'เอ็ด';
+          } else {
+            result += txtNum[n] + txtDigit[pos];
           }
         }
-        return res;
-      }
-
-      let bahtText = '';
-      if (integerPart === '0') {
-        bahtText = 'ศูนย์บาท';
-      } else {
-        // รองรับหลักล้านขึ้นไป
-        let groups = [];
-        while (integerPart.length > 0) {
-          groups.unshift(integerPart.slice(-6));
-          integerPart = integerPart.slice(0, -6);
+        if (pos === 0 && len - i - 1 > 0) {
+          result += 'ล้าน';
         }
-        groups.forEach((grp, idx) => {
-          const converted = convertGroup(grp);
-          if (converted) {
-            bahtText += converted;
-            if (idx < groups.length - 1) bahtText += 'ล้าน';
-          }
-        });
-        bahtText += 'บาท';
       }
-
-      if (decimalPart === '00') {
-        bahtText += 'ถ้วน';
-      } else {
-        bahtText += convertGroup(decimalPart) + 'สตางค์';
-      }
-
-      return bahtText;
+      return result + 'บาทถ้วน';
     }
 
-    // จัดรูปแบบตัวเลขใส่คอมม่า
-    function formatCurrency(num, showDecimals = false) {
-      const val = parseFloat(num) || 0;
-      return val.toLocaleString('th-TH', {
-        minimumFractionDigits: showDecimals ? 2 : 0,
-        maximumFractionDigits: showDecimals ? 2 : 0
-      });
+    function formatNumber(n) {
+      return Number(n || 0).toLocaleString('th-TH');
     }
 
-    // สร้างรายการฟอร์มกรอกข้อมูลแต่ละงวดใน Sidebar
-    function renderInstallmentsForm() {
-      const container = document.getElementById('installmentsFormList');
-      document.getElementById('installmentCountLabel').textContent = installments.length;
+    function renderInstallmentInputs() {
+      const container = document.getElementById('installmentInputs');
       container.innerHTML = '';
-
       installments.forEach((item, index) => {
         const row = document.createElement('div');
-        row.className = 'p-2.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2';
+        row.className = 'flex items-center gap-2 bg-slate-50 p-2 rounded-lg border border-slate-200';
         row.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-blue-700">งวดที่ ${index + 1}</span>
-            ${installments.length > 1 ? `
-              <button type="button" onclick="removeInstallment(${index})" class="text-[11px] text-red-500 hover:text-red-700 cursor-pointer">ลบงวดนี้</button>
-            ` : ''}
-          </div>
-          <div class="grid grid-cols-12 gap-2">
-            <div class="col-span-7">
-              <input type="text" value="${item.date}" placeholder="วันที่ชำระ"
-                oninput="updateInstallmentField(${index}, 'date', this.value)"
-                class="w-full px-2.5 py-1.5 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500" />
-            </div>
-            <div class="col-span-5">
-              <input type="number" value="${item.amount}" placeholder="จำนวนเงิน"
-                oninput="updateInstallmentField(${index}, 'amount', this.value)"
-                class="w-full px-2.5 py-1.5 text-xs bg-white rounded-lg border border-slate-200 text-right font-medium focus:outline-none focus:ring-1 focus:ring-blue-500" />
-            </div>
-          </div>
+          <span class="text-xs font-bold text-slate-500 w-12 shrink-0">งวดที่ ${index + 1}</span>
+          <input type="text" value="${item.date}" placeholder="วันที่ชำระ" oninput="updateInstallment(${index}, 'date', this.value)" class="flex-1 px-2 py-1 text-xs border border-slate-300 rounded bg-white" />
+          <input type="number" value="${item.amount}" placeholder="จำนวนเงิน" oninput="updateInstallment(${index}, 'amount', this.value)" class="w-24 px-2 py-1 text-xs border border-slate-300 rounded bg-white text-right" />
+          ${installments.length > 1 ? `<button onclick="removeInstallment(${index})" class="text-red-500 hover:text-red-700 text-xs font-bold px-1.5 cursor-pointer" title="ลบงวดนี้">✕</button>` : ''}
         `;
         container.appendChild(row);
       });
     }
 
-    // อัปเดตข้อมูลรายงวด
-    function updateInstallmentField(index, field, value) {
+    function updateInstallment(index, field, val) {
       if (field === 'amount') {
-        installments[index].amount = parseFloat(value) || 0;
+        installments[index].amount = parseFloat(val) || 0;
       } else {
-        installments[index][field] = value;
+        installments[index].date = val;
       }
-      renderDocumentInstallmentsTable();
+      renderDoc();
     }
 
-    // เพิ่มงวดชำระ
     function addInstallment() {
-      const nextNum = installments.length + 1;
-      installments.push({
-        date: `งวดที่ ${nextNum} (ระบุวันที่)`,
-        amount: 0,
-        note: 'ชำระเงินต้น'
-      });
-      renderInstallmentsForm();
-      updateDocument();
+      installments.push({ date: 'ระบุวันที่ชำระ', amount: 0 });
+      renderInstallmentInputs();
+      renderDoc();
     }
 
-    // ลบงวดชำระ
     function removeInstallment(index) {
-      if (installments.length <= 1) return;
       installments.splice(index, 1);
-      // อัปเดตหมายเหตุงวดสุดท้าย
-      installments.forEach((item, idx) => {
-        item.note = idx === installments.length - 1 ? 'ชำระครบถ้วน' : 'ชำระเงินต้น';
-      });
-      renderInstallmentsForm();
-      updateDocument();
+      renderInstallmentInputs();
+      renderDoc();
     }
 
-    // คำนวณแบ่งยอดเงินต้นเฉลี่ยเท่าๆ กันทุกงวด
-    function autoDistributeInstallments() {
-      const principal = parseFloat(document.getElementById('inputPrincipal').value) || 0;
-      const count = installments.length;
-      if (count === 0) return;
+    function renderDoc() {
+      const date = document.getElementById('inDate').value.trim();
+      const principal = parseFloat(document.getElementById('inPrincipal').value) || 0;
+      const creditor = document.getElementById('inCreditor').value.trim();
+      const debtor = document.getElementById('inDebtor').value.trim();
+      const bank = document.getElementById('inBank').value.trim();
+      const accNo = document.getElementById('inAccNo').value.trim();
+      const accName = document.getElementById('inAccName').value.trim();
 
-      const baseAmount = Math.floor((principal / count) * 100) / 100;
-      let remainder = Math.round((principal - baseAmount * count) * 100) / 100;
+      const pFormatted = formatNumber(principal);
+      const pText = thaiBahtText(principal);
 
+      document.getElementById('outDate').textContent = date || '........................................';
+      document.getElementById('outCreditor').textContent = creditor || '........................................................................';
+      
+      document.getElementById('outPrincipal1').textContent = pFormatted;
+      document.getElementById('outPrincipalText1').textContent = pText;
+      document.getElementById('outPrincipal2').textContent = pFormatted;
+      document.getElementById('outPrincipalText2').textContent = pText;
+      document.getElementById('outPrincipal3').textContent = pFormatted;
+      document.getElementById('outPrincipalText3').textContent = pText;
+
+      document.getElementById('outTotalCount').textContent = installments.length;
+
+      // แสดงรายการงวดแบบเรียงข้อทางกฎหมาย (ไม่มีตาราง)
+      const listEl = document.getElementById('outInstallmentList');
+      listEl.innerHTML = '';
       installments.forEach((item, idx) => {
-        item.amount = idx === count - 1 ? Math.round((baseAmount + remainder) * 100) / 100 : baseAmount;
-        item.note = idx === count - 1 ? 'ชำระครบถ้วน' : 'ชำระเงินต้น';
-      });
-
-      renderInstallmentsForm();
-      updateDocument();
-      showToast('คำนวณยอดแบ่งจ่ายเฉลี่ยเรียบร้อยแล้ว');
-    }
-
-    // เมื่อเปลี่ยนยอดเงินต้นหลัก
-    function onPrincipalChange() {
-      const principal = parseFloat(document.getElementById('inputPrincipal').value) || 0;
-      const thaiText = numberToThaiText(principal);
-      document.getElementById('thaiBahtPreview').textContent = `(${thaiText})`;
-      updateDocument();
-    }
-
-    // สร้างตารางงวดชำระในหน้าเอกสาร A4
-    function renderDocumentInstallmentsTable() {
-      const tbody = document.getElementById('docInstallmentsTableBody');
-      tbody.innerHTML = '';
-
-      let totalInstallmentAmount = 0;
-
-      installments.forEach((item, idx) => {
-        const amt = parseFloat(item.amount) || 0;
-        totalInstallmentAmount += amt;
-
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td style="text-align: center;">งวดที่ ${idx + 1}</td>
-          <td style="text-align: center;">${item.date || '-'}</td>
-          <td style="text-align: right;">${formatCurrency(amt, true)}</td>
-          <td style="text-align: center;">${item.note || (idx === installments.length - 1 ? 'ชำระครบถ้วน' : 'ชำระเงินต้น')}</td>
-        `;
-        tbody.appendChild(tr);
+        const li = document.createElement('li');
+        const isLast = idx === installments.length - 1;
+        const suffix = isLast ? ' (ชำระครบถ้วนตามข้อตกลง)' : '';
+        li.innerHTML = `<strong>งวดที่ ${idx + 1}</strong> ชำระภายในวันที่ ${item.date || '........................'} เป็นจำนวนเงิน <strong>${formatNumber(item.amount)} บาท</strong> (${thaiBahtText(item.amount)})${suffix}`;
+        listEl.appendChild(li);
       });
 
-      const principal = parseFloat(document.getElementById('inputPrincipal').value) || 0;
-      const displayTotal = totalInstallmentAmount > 0 ? totalInstallmentAmount : principal;
+      document.getElementById('outDebtorSign').textContent = debtor || '....................................................';
+      document.getElementById('outCreditorAccept').textContent = creditor || '............................................................';
+      document.getElementById('outCreditorSign').textContent = creditor || '....................................................';
 
-      document.getElementById('docTotalAmountDisplay').textContent = formatCurrency(displayTotal, true);
-      document.getElementById('docTotalThaiTextDisplay').textContent = `(${numberToThaiText(displayTotal)})`;
+      document.getElementById('outBank').textContent = bank || '....................................';
+      document.getElementById('outAccNo').textContent = accNo || '........................................';
+      document.getElementById('outAccName').textContent = accName || '....................................................';
     }
 
-    // อัปเดตข้อมูลทั้งหมดลงในหน้ากระดาษ A4
-    function updateDocument() {
-      const docDate = document.getElementById('inputDocDate').value.trim();
-      const creditorName = document.getElementById('inputCreditorName').value.trim();
-      const debtorName = document.getElementById('inputDebtorName').value.trim();
-      const principal = parseFloat(document.getElementById('inputPrincipal').value) || 0;
-      const bankName = document.getElementById('inputBankName').value.trim();
-      const bankAccount = document.getElementById('inputBankAccount').value.trim();
-      const accountHolder = document.getElementById('inputAccountHolder').value.trim();
+    function renderWatermark() {
+      const enabled = document.getElementById('wmEnable').checked;
+      const text = document.getElementById('wmText').value;
+      const opacity = document.getElementById('wmOpacity').value;
+      const size = document.getElementById('wmSize').value;
+      const rotate = document.getElementById('wmRotate').value;
+      const color = document.getElementById('wmColor').value;
 
-      // วันที่
-      const docDateEl = document.getElementById('docDateDisplay');
-      if (docDate) {
-        docDateEl.innerHTML = `วันที่ <span style="font-weight: 500;">${docDate}</span>`;
-      } else {
-        docDateEl.innerHTML = `วันที่ <span class="dotted-fill-short"></span> / <span class="dotted-fill-short"></span> / <span class="dotted-fill-short"></span>`;
-      }
+      document.getElementById('wmOpacityVal').textContent = opacity;
+      document.getElementById('wmSizeVal').textContent = size;
+      document.getElementById('wmRotateVal').textContent = rotate;
 
-      // ชื่อเจ้าหนี้
-      document.getElementById('docCreditorDisplay').textContent = creditorName || '[ชื่อ-นามสกุล เจ้าหนี้]';
-      document.getElementById('docCreditorAckNameDisplay').textContent = creditorName || '';
-      document.getElementById('docCreditorAckSignDisplay').textContent = creditorName || '';
-
-      // ชื่อผู้กู้
-      document.getElementById('docDebtorSignDisplay').textContent = debtorName || '';
-
-      // ยอดเงินต้น
-      const formattedPrincipal = formatCurrency(principal, false);
-      const thaiText = numberToThaiText(principal);
-      document.getElementById('docPrincipalDisplay').textContent = `${formattedPrincipal} บาท (${thaiText})`;
-      document.getElementById('docPrincipalShortDisplay').textContent = `${formattedPrincipal} บาท`;
-      document.getElementById('docAckPrincipalDisplay').textContent = `${formattedPrincipal} บาท`;
-
-      // จำนวนงวด
-      document.getElementById('docInstallmentCountDisplay').textContent = installments.length;
-
-      // ข้อมูลบัญชีรับโอน
-      document.getElementById('docBankNameDisplay').textContent = bankName || '';
-      document.getElementById('docBankAccountDisplay').textContent = bankAccount || '';
-      document.getElementById('docAccountHolderDisplay').textContent = accountHolder || '';
-
-      // อัปเดตตารางงวด
-      renderDocumentInstallmentsTable();
-    }
-
-    // อัปเดตลายน้ำ (Watermark)
-    function updateWatermark() {
-      const isEnabled = document.getElementById('toggleWatermark').checked;
       const layer = document.getElementById('watermarkLayer');
-      const display = document.getElementById('watermarkDisplay');
-      const settingsGroup = document.getElementById('watermarkSettingsGroup');
+      const wmEl = document.getElementById('watermarkText');
 
-      if (!isEnabled) {
-        layer.style.display = 'none';
-        settingsGroup.style.opacity = '0.5';
-        settingsGroup.style.pointerEvents = 'none';
-        return;
-      }
-
-      layer.style.display = 'flex';
-      settingsGroup.style.opacity = '1';
-      settingsGroup.style.pointerEvents = 'auto';
-
-      const text = document.getElementById('inputWatermarkText').value;
-      const opacity = document.getElementById('inputWatermarkOpacity').value;
-      const size = document.getElementById('inputWatermarkSize').value;
-      const angle = document.getElementById('inputWatermarkAngle').value;
-      const color = document.getElementById('inputWatermarkColor').value;
-
-      document.getElementById('opacityValLabel').textContent = `${opacity}%`;
-      document.getElementById('sizeValLabel').textContent = `${size}px`;
-      document.getElementById('angleValLabel').textContent = `${angle}°`;
-
-      display.textContent = text;
-      display.style.opacity = (opacity / 100).toFixed(2);
-      display.style.fontSize = `${size}px`;
-      display.style.color = color;
-      display.style.transform = `rotate(${angle}deg)`;
+      layer.style.display = enabled ? 'flex' : 'none';
+      wmEl.textContent = text;
+      wmEl.style.opacity = opacity / 100;
+      wmEl.style.fontSize = size + 'px';
+      wmEl.style.transform = `rotate(${rotate}deg)`;
+      wmEl.style.color = color;
     }
 
-    function setWatermarkPreset(text) {
-      document.getElementById('inputWatermarkText').value = text;
-      document.getElementById('toggleWatermark').checked = true;
-      updateWatermark();
+    // ดาวน์โหลดไฟล์ HTML ไปอัปโหลดขึ้น GitHub Pages ได้ทันที
+    function downloadHTML() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
 
-    function setWatermarkColor(hex) {
-      document.getElementById('inputWatermarkColor').value = hex;
-      updateWatermark();
-    }
-
-    // สั่งพิมพ์ / บันทึกเป็น PDF
-    function exportToPDF() {
-      // ปิดโฟกัส contenteditable ก่อนพิมพ์เพื่อไม่ให้มีเส้นประติดไปใน PDF
-      if (document.activeElement) {
-        document.activeElement.blur();
-      }
-      window.print();
-    }
-
-    // ดาวน์โหลดโค้ดทั้งหมดเป็นไฟล์ index.html สำหรับอัปโหลดขึ้น GitHub
-    function downloadGitHubHTML() {
-      try {
-        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'index.html';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('ดาวน์โหลดไฟล์ index.html เรียบร้อยแล้ว พร้อมอัปโหลดขึ้น GitHub!');
-      } catch (err) {
-        showToast('เกิดข้อผิดพลาดในการดาวน์โหลด กรุณาลองใหม่อีกครั้ง');
-      }
-    }
-
-    // รีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้น
-    function resetAllData() {
-      document.getElementById('inputDocDate').value = '';
-      document.getElementById('inputCreditorName').value = '';
-      document.getElementById('inputDebtorName').value = '';
-      document.getElementById('inputPrincipal').value = 12000;
-      document.getElementById('inputBankName').value = '';
-      document.getElementById('inputBankAccount').value = '';
-      document.getElementById('inputAccountHolder').value = '';
-
-      installments = JSON.parse(JSON.stringify(defaultInstallments));
-      renderInstallmentsForm();
-      onPrincipalChange();
-      showToast('รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นแล้ว');
-    }
-
-    // แสดงแถบแจ้งเตือนมุมขวาล่าง
-    let toastTimer;
-    function showToast(message) {
-      const toast = document.getElementById('toastNotification');
-      toast.textContent = message;
-      toast.classList.remove('translate-y-20', 'opacity-0');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('translate-y-20', 'opacity-0');
-      }, 3200);
-    }
-
-    // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บเสร็จ
-    window.addEventListener('DOMContentLoaded', () => {
-      renderInstallmentsForm();
-      onPrincipalChange();
-      updateWatermark();
-    });
+    // เริ่มต้นทำงาน
+    renderInstallmentInputs();
+    renderDoc();
+    renderWatermark();
   </script>
 </body>
 </html>
